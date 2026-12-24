@@ -45,6 +45,7 @@ type LineForm = {
 const accountsUrl = '/api/v1/finance/Accounts/tree'
 const currenciesUrl = '/api/v1/Currencies/All'
 const journalEntryUrl = '/api/v1/ledger/JournalEntry'
+const linePageSize = 8
 
 const emptyLineForm: LineForm = {
   accountId: '',
@@ -139,6 +140,9 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
   const [lines, setLines] = useState<JournalLine[]>([])
   const [lineForm, setLineForm] = useState<LineForm>(emptyLineForm)
   const [lineError, setLineError] = useState('')
+  const [isLineModalOpen, setIsLineModalOpen] = useState(false)
+  const [editingLineId, setEditingLineId] = useState<string | null>(null)
+  const [linePageNumber, setLinePageNumber] = useState(1)
   const [postError, setPostError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
   const [isPosting, setIsPosting] = useState(false)
@@ -185,7 +189,44 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
     credit: currentTotals.credit + line.txnCredit,
   }), { debit: 0, credit: 0 }), [lines])
 
-  const addLine = (event: FormEvent<HTMLFormElement>) => {
+  const lineTotalPages = Math.max(1, Math.ceil(lines.length / linePageSize))
+  const paginatedLines = useMemo(() => {
+    const startIndex = (linePageNumber - 1) * linePageSize
+    return lines.slice(startIndex, startIndex + linePageSize)
+  }, [lines, linePageNumber])
+
+  useEffect(() => {
+    setLinePageNumber((currentPage) => Math.min(currentPage, lineTotalPages))
+  }, [lineTotalPages])
+
+  const openAddLineModal = () => {
+    setEditingLineId(null)
+    setLineForm(emptyLineForm)
+    setLineError('')
+    setIsLineModalOpen(true)
+  }
+
+  const openEditLineModal = (line: JournalLine) => {
+    setEditingLineId(line.id)
+    setLineForm({
+      accountId: line.accountId,
+      currencyCode: line.currencyCode,
+      txnDebit: line.txnDebit.toString(),
+      txnCredit: line.txnCredit.toString(),
+      memo: line.memo || '',
+    })
+    setLineError('')
+    setIsLineModalOpen(true)
+  }
+
+  const closeLineModal = () => {
+    setIsLineModalOpen(false)
+    setEditingLineId(null)
+    setLineForm(emptyLineForm)
+    setLineError('')
+  }
+
+  const saveLine = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setLineError('')
 
@@ -206,20 +247,96 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
       return
     }
 
-    setLines((currentLines) => [
-      ...currentLines,
-      {
-        id: crypto.randomUUID(),
-        accountId: account.id,
-        accountLabel: getAccountLabel(account),
-        currencyCode: lineForm.currencyCode,
-        txnDebit,
-        txnCredit,
-        memo: lineForm.memo.trim() || undefined,
-      },
-    ])
-    setLineForm(emptyLineForm)
+    if (editingLineId) {
+      setLines((currentLines) => currentLines.map((line) => (
+        line.id === editingLineId
+          ? {
+            ...line,
+            accountId: account.id,
+            accountLabel: getAccountLabel(account),
+            currencyCode: lineForm.currencyCode,
+            txnDebit,
+            txnCredit,
+            memo: lineForm.memo.trim() || undefined,
+          }
+          : line
+      )))
+    } else {
+      setLines((currentLines) => [
+        ...currentLines,
+        {
+          id: crypto.randomUUID(),
+          accountId: account.id,
+          accountLabel: getAccountLabel(account),
+          currencyCode: lineForm.currencyCode,
+          txnDebit,
+          txnCredit,
+          memo: lineForm.memo.trim() || undefined,
+        },
+      ])
+      setLinePageNumber(Math.ceil((lines.length + 1) / linePageSize))
+    }
+
+    closeLineModal()
   }
+
+  const removeLine = (lineId: string) => {
+    setLines((currentLines) => currentLines.filter((candidate) => candidate.id !== lineId))
+  }
+
+  const lineModal = isLineModalOpen && (
+    <div className="journal-line-modal-overlay" role="presentation" onMouseDown={closeLineModal}>
+      <section
+        className="journal-line-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="journal-line-modal-title"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <div className="journal-line-modal-heading">
+          <h2 id="journal-line-modal-title">{editingLineId ? 'تعديل السطر' : 'إضافة سطر جديد'}</h2>
+          <button type="button" aria-label="إغلاق" onClick={closeLineModal}>×</button>
+        </div>
+        <form className="journal-line-form" onSubmit={saveLine}>
+          <label>
+            الحساب
+            <select value={lineForm.accountId} onChange={(event) => setLineForm({ ...lineForm, accountId: event.target.value })}>
+              <option value="">اختر الحساب</option>
+              {accounts.map((account) => (
+                <option key={account.id} value={account.id}>{getAccountLabel(account)}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            العملة
+            <select value={lineForm.currencyCode} onChange={(event) => setLineForm({ ...lineForm, currencyCode: event.target.value })}>
+              <option value="">اختر العملة</option>
+              {currencies.map((currency) => (
+                <option key={currency.code} value={currency.code}>{currency.code} - {currency.nameAr || currency.nameEn}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            مدين المعاملة
+            <input type="number" min="0" step="0.01" value={lineForm.txnDebit} onChange={(event) => setLineForm({ ...lineForm, txnDebit: event.target.value })} />
+          </label>
+          <label>
+            دائن المعاملة
+            <input type="number" min="0" step="0.01" value={lineForm.txnCredit} onChange={(event) => setLineForm({ ...lineForm, txnCredit: event.target.value })} />
+          </label>
+          <label className="journal-line-memo">
+            البيان (اختياري)
+            <input value={lineForm.memo} onChange={(event) => setLineForm({ ...lineForm, memo: event.target.value })} />
+          </label>
+          {lineError && <p className="journal-entry-message journal-entry-error journal-line-modal-error" role="alert">{lineError}</p>}
+          <div className="journal-line-modal-actions">
+            <button type="button" className="journal-line-cancel-button" onClick={closeLineModal}>إلغاء</button>
+            <button className="journal-add-line-button" type="submit">{editingLineId ? 'حفظ التعديل' : 'إضافة السطر'}</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  )
 
   const postJournal = async () => {
     setPostError('')
@@ -319,49 +436,21 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
               <span>تفاصيل القيد</span>
               <h2 id="journal-lines-title">خطوط القيد</h2>
             </div>
-            <span className="journal-lines-count">{lines.length} سطر</span>
+            <div className="journal-lines-heading-actions">
+              <span className="journal-lines-count">{lines.length} سطر</span>
+              <button
+                className="journal-open-line-modal-button"
+                type="button"
+                disabled={isLoadingLists || Boolean(listError)}
+                onClick={openAddLineModal}
+              >
+                إضافة سطر
+              </button>
+            </div>
           </div>
 
           {listError && <p className="journal-entry-message journal-entry-error" role="alert">{listError}</p>}
           {isLoadingLists && <p className="journal-entry-message">جارٍ تحميل الحسابات والعملات...</p>}
-
-          {!isLoadingLists && !listError && (
-            <form className="journal-line-form" onSubmit={addLine}>
-              <label>
-                الحساب
-                <select value={lineForm.accountId} onChange={(event) => setLineForm({ ...lineForm, accountId: event.target.value })}>
-                  <option value="">اختر الحساب</option>
-                  {accounts.map((account) => (
-                    <option key={account.id} value={account.id}>{getAccountLabel(account)}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                العملة
-                <select value={lineForm.currencyCode} onChange={(event) => setLineForm({ ...lineForm, currencyCode: event.target.value })}>
-                  <option value="">اختر العملة</option>
-                  {currencies.map((currency) => (
-                    <option key={currency.code} value={currency.code}>{currency.code} - {currency.nameAr || currency.nameEn}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                مدين المعاملة
-                <input type="number" min="0" step="0.01" value={lineForm.txnDebit} onChange={(event) => setLineForm({ ...lineForm, txnDebit: event.target.value })} />
-              </label>
-              <label>
-                دائن المعاملة
-                <input type="number" min="0" step="0.01" value={lineForm.txnCredit} onChange={(event) => setLineForm({ ...lineForm, txnCredit: event.target.value })} />
-              </label>
-              <label className="journal-line-memo">
-                البيان (اختياري)
-                <input value={lineForm.memo} onChange={(event) => setLineForm({ ...lineForm, memo: event.target.value })} />
-              </label>
-              <button className="journal-add-line-button" type="submit">إضافة السطر</button>
-            </form>
-          )}
-
-          {lineError && <p className="journal-entry-message journal-entry-error" role="alert">{lineError}</p>}
 
           <div className="journal-lines-table-wrapper">
             <table className="journal-lines-table">
@@ -376,19 +465,27 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
                 </tr>
               </thead>
               <tbody>
-                {lines.map((line) => (
+                {paginatedLines.map((line) => (
                   <tr key={line.id}>
                     <td>{line.accountLabel}</td>
                     <td>{line.currencyCode}</td>
                     <td>{line.txnDebit.toFixed(2)}</td>
                     <td>{line.txnCredit.toFixed(2)}</td>
                     <td>{line.memo || '—'}</td>
-                    <td>
+                    <td className="journal-line-actions">
+                      <button
+                        className="journal-edit-line-button"
+                        type="button"
+                        aria-label="تعديل السطر"
+                        onClick={() => openEditLineModal(line)}
+                      >
+                        تعديل
+                      </button>
                       <button
                         className="journal-remove-line-button"
                         type="button"
                         aria-label="حذف السطر"
-                        onClick={() => setLines((currentLines) => currentLines.filter((candidate) => candidate.id !== line.id))}
+                        onClick={() => removeLine(line.id)}
                       >
                         حذف
                       </button>
@@ -403,6 +500,31 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
               </tbody>
             </table>
           </div>
+
+          {lines.length > 0 && (
+            <div className="journal-pagination-bar">
+              <span className="journal-pagination-info">
+                صفحة {linePageNumber} من {lineTotalPages} (الحد الأقصى {linePageSize} صفوف)
+              </span>
+              <div className="journal-pagination-controls">
+                <button
+                  type="button"
+                  disabled={linePageNumber <= 1}
+                  onClick={() => setLinePageNumber((currentPage) => currentPage - 1)}
+                >
+                  السابق
+                </button>
+                <span>{linePageNumber}</span>
+                <button
+                  type="button"
+                  disabled={linePageNumber >= lineTotalPages}
+                  onClick={() => setLinePageNumber((currentPage) => currentPage + 1)}
+                >
+                  التالي
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="journal-totals" aria-label="إجمالي القيد">
             <span>إجمالي المدين: <strong>{totals.debit.toFixed(2)}</strong></span>
@@ -421,6 +543,7 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
           </button>
         </div>
       </section>
+      {lineModal}
     </AppLayout>
   )
 }

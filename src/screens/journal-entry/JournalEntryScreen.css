@@ -116,6 +116,34 @@
   white-space: nowrap;
 }
 
+.journal-lines-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.journal-open-line-modal-button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: #184678;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.journal-open-line-modal-button:hover {
+  background: #2cafb9;
+}
+
+.journal-open-line-modal-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .journal-line-form {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -125,6 +153,80 @@
   background: #f7fafb;
   border: 1px solid #e5eaee;
   border-radius: 5px;
+}
+
+.journal-line-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(24, 36, 52, 0.55);
+}
+
+.journal-line-modal {
+  width: min(760px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 24px;
+  border-radius: 6px;
+  background: #ffffff;
+  direction: rtl;
+  box-sizing: border-box;
+}
+
+.journal-line-modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.journal-line-modal-heading h2 {
+  margin: 0;
+  color: #243142;
+  font-size: 18px;
+}
+
+.journal-line-modal-heading button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  color: #536071;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.journal-line-modal .journal-line-form {
+  margin-bottom: 0;
+}
+
+.journal-line-modal-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.journal-line-modal-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.journal-line-cancel-button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #d3dbe3;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #536071;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
 
 .journal-line-memo {
@@ -195,6 +297,72 @@
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+}
+
+.journal-line-actions {
+  text-align: center;
+}
+
+.journal-line-actions button + button {
+  margin-inline-start: 8px;
+}
+
+.journal-edit-line-button {
+  padding: 6px 10px;
+  border: 1px solid #9bc8ca;
+  border-radius: 4px;
+  color: #16757b;
+  background: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.journal-pagination-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px solid #e2e7ec;
+  border-radius: 5px;
+  background: #ffffff;
+}
+
+.journal-pagination-info {
+  color: #555;
+  font-size: 13px;
+}
+
+.journal-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.journal-pagination-controls button {
+  padding: 6px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #333;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.journal-pagination-controls button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.journal-pagination-controls span {
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: #007bff;
+  color: #ffffff;
+  font-size: 13px;
 }
 
 .journal-totals {
@@ -305,5 +473,10 @@
 
   .journal-entry-actions button {
     width: 100%;
+  }
+
+  .journal-pagination-bar {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
