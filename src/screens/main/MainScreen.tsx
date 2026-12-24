@@ -4,6 +4,7 @@ import CurrenciesScreen from '../currencies/CurrenciesScreen'
 import ExchangeRatesScreen from '../exchange-rates/ExchangeRatesScreen'
 import LedgerPeriodsScreen from '../ledger-periods/LedgerPeriodsScreen'
 import TenantDataScreen from '../tenant-data/TenantDataScreen'
+import JournalEntryScreen from '../journal-entry/JournalEntryScreen'
 import AccountManagement from '../Account-Management/AccountManagement'
 import TaxCategories from '../Tax-Category/TaxCategories'
 import TaxReports from '../Tax-Reports/TaxReports'
@@ -16,11 +17,26 @@ type MainScreenProps = {
 }
 
 function MainScreen({ loggedInEmail, onLogout }: MainScreenProps) {
-  const [currentScreen, setCurrentScreen] = useState<'chartOfAccounts' | 'currencies' | 'exchangeRates' | 'ledgerPeriods' | 'tenantData' | 'AccountManagement' | 'TaxCategories' | 'TaxReports' | 'HSCodes'>('chartOfAccounts')
+  const [currentScreen, setCurrentScreen] = useState<'chartOfAccounts' | 'currencies' | 'exchangeRates' | 'ledgerPeriods' | 'tenantData' | 'AccountManagement' | 'TaxCategories' | 'TaxReports' | 'HSCodes' | 'journalEntry'>('chartOfAccounts')
   const handleNavigationChange = (navigation: string) => {
+    if (navigation === 'القيد اليومي') {
+      setCurrentScreen('journalEntry')
+      return
+    }
+
     if (navigation === 'chartOfAccounts' || navigation === 'currencies' || navigation === 'exchangeRates' || navigation === 'ledgerPeriods' || navigation === 'tenantData' || navigation === 'AccountManagement' || navigation === 'TaxCategories'|| navigation === 'TaxReports' || navigation === 'HSCodes') {
       setCurrentScreen(navigation)
     }
+  }
+
+  if (currentScreen === 'journalEntry') {
+    return (
+      <JournalEntryScreen
+        userName={loggedInEmail}
+        onLogout={onLogout}
+        onNavigationChange={handleNavigationChange}
+      />
+    )
   }
 
   if (currentScreen === 'currencies') {

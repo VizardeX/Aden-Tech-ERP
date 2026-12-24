@@ -50,7 +50,7 @@ interface DropdownItem {
 
 const navigationItems = [
   { label: 'لوحة التحكم', icon: '▦', active: true },
-  { label: 'دفتر الأستاذ', icon: '▤' },
+  { label: 'القيد اليومي', icon: '▤' },
   { label: 'ميزان المراجعة', icon: '⚖' },
 ]
 

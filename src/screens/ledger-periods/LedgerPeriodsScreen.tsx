@@ -188,7 +188,7 @@ function LedgerPeriodsScreen({ userName, onLogout, onNavigationChange }: LedgerP
           <div>
             <span className="ledger-periods-eyebrow">الإعدادات</span>
             <h1 id="ledger-periods-title">الفترات المحاسبية</h1>
-            <p>إدارة الفترات الزمنية المستخدمة في دفتر الأستاذ.</p>
+            <p>إدارة الفترات الزمنية المستخدمة في القيد اليومي.</p>
           </div>
           <button className="accounts-create-button ledger-periods-create-button" type="button" onClick={openCreateDialog}>
             <span aria-hidden="true">+</span>
