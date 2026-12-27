@@ -1,0 +1,52 @@
+.app-swal-popup {
+  direction: rtl;
+  width: min(430px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid #e2e7ec;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #243142;
+  font-family: var(--font-ar);
+  box-shadow: 0 18px 48px rgba(24, 70, 120, 0.24);
+}
+
+.app-swal-title {
+  color: #243142;
+  font-family: var(--font-ar);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.app-swal-content {
+  color: #455365;
+  font-family: var(--font-ar);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.app-swal-confirm-button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 5px;
+  background: #184678;
+  color: #ffffff;
+  font-family: var(--font-ar);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 180ms ease;
+}
+
+.app-swal-confirm-button:hover {
+  background: #2cafb9;
+}
+
+.app-swal-confirm-button:focus {
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(44, 175, 185, 0.25);
+}
+
+.app-swal-icon {
+  margin-top: 4px;
+}

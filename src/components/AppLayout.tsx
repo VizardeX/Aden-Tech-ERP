@@ -304,7 +304,7 @@ function AppLayout({
               aria-expanded={isTaxOpen}
               onClick={() => setisTaxOpen((currentState) => !currentState)}
             >
-              <span className="app-navigation-icon" aria-hidden="true"></span>
+              <span className="app-navigation-icon app-navigation-tax-icon" aria-hidden="true">٪</span>
               <span>الضريبه</span>
               <span
                 className={`app-navigation-chevron${isTaxOpen ? ' app-navigation-chevron-open' : ''}`}

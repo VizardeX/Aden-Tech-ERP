@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import AppLayout from '../../components/AppLayout'
 import { authenticatedFetch } from '../../services/authService'
+import { showError, showSuccess } from '../../services/sweetAlert'
 import './JournalEntryScreen.css'
 
 type JournalEntryScreenProps = {
@@ -95,7 +96,21 @@ function getAccountLabel(account: Account) {
 }
 
 function getErrorText(responseText: string, status: number) {
-  return responseText || `تعذر ترحيل القيد (${status}).`
+  const fallbackMessage = `تعذر تسجيل القيد (${status}).`
+  if (!responseText.trim()) {
+    return fallbackMessage
+  }
+
+  try {
+    const responseBody: unknown = JSON.parse(responseText)
+    if (isRecord(responseBody) && typeof responseBody.message === 'string') {
+      return responseBody.message.trim() || fallbackMessage
+    }
+  } catch {
+    return responseText.trim()
+  }
+
+  return fallbackMessage
 }
 
 function getDecimalParts(value: number) {
@@ -139,12 +154,9 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
   const [narration, setNarration] = useState('')
   const [lines, setLines] = useState<JournalLine[]>([])
   const [lineForm, setLineForm] = useState<LineForm>(emptyLineForm)
-  const [lineError, setLineError] = useState('')
   const [isLineModalOpen, setIsLineModalOpen] = useState(false)
   const [editingLineId, setEditingLineId] = useState<string | null>(null)
   const [linePageNumber, setLinePageNumber] = useState(1)
-  const [postError, setPostError] = useState('')
-  const [successMessage, setSuccessMessage] = useState('')
   const [isPosting, setIsPosting] = useState(false)
 
   useEffect(() => {
@@ -175,7 +187,9 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
           nameEn: typeof currency.nameEn === 'string' ? currency.nameEn : '',
         })).filter((currency) => currency.code))
       } catch (requestError) {
-        setListError(requestError instanceof Error ? requestError.message : 'تعذر تحميل بيانات القيد.')
+        const message = requestError instanceof Error ? requestError.message : 'تعذر تحميل بيانات القيد.'
+        setListError(message)
+        showError(message)
       } finally {
         setIsLoadingLists(false)
       }
@@ -202,7 +216,6 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
   const openAddLineModal = () => {
     setEditingLineId(null)
     setLineForm(emptyLineForm)
-    setLineError('')
     setIsLineModalOpen(true)
   }
 
@@ -215,7 +228,6 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
       txnCredit: line.txnCredit.toString(),
       memo: line.memo || '',
     })
-    setLineError('')
     setIsLineModalOpen(true)
   }
 
@@ -223,27 +235,25 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
     setIsLineModalOpen(false)
     setEditingLineId(null)
     setLineForm(emptyLineForm)
-    setLineError('')
   }
 
   const saveLine = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setLineError('')
 
     const account = accounts.find((candidate) => candidate.id === lineForm.accountId)
     const txnDebit = Number(lineForm.txnDebit)
     const txnCredit = Number(lineForm.txnCredit)
 
     if (!account || !lineForm.currencyCode) {
-      setLineError('يرجى اختيار الحساب والعملة.')
+      showError('يرجى اختيار الحساب والعملة.')
       return
     }
     if (!Number.isFinite(txnDebit) || !Number.isFinite(txnCredit) || txnDebit < 0 || txnCredit < 0) {
-      setLineError('يجب أن تكون قيم المدين والدائن أرقاماً موجبة.')
+      showError('يجب أن تكون قيم المدين والدائن أرقاماً موجبة.')
       return
     }
     if (txnDebit === 0 && txnCredit === 0) {
-      setLineError('يجب إدخال قيمة مدين أو دائن.')
+      showError('يجب إدخال قيمة مدين أو دائن.')
       return
     }
 
@@ -294,11 +304,11 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="journal-line-modal-heading">
-          <h2 id="journal-line-modal-title">{editingLineId ? 'تعديل السطر' : 'إضافة سطر جديد'}</h2>
+          <h2 id="journal-line-modal-title">{editingLineId ? 'تعديل الصف' : 'إضافة صف جديد'}</h2>
           <button type="button" aria-label="إغلاق" onClick={closeLineModal}>×</button>
         </div>
         <form className="journal-line-form" onSubmit={saveLine}>
-          <label>
+          <label className="journal-line-account">
             الحساب
             <select value={lineForm.accountId} onChange={(event) => setLineForm({ ...lineForm, accountId: event.target.value })}>
               <option value="">اختر الحساب</option>
@@ -307,7 +317,7 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
               ))}
             </select>
           </label>
-          <label>
+          <label className="journal-line-currency">
             العملة
             <select value={lineForm.currencyCode} onChange={(event) => setLineForm({ ...lineForm, currencyCode: event.target.value })}>
               <option value="">اختر العملة</option>
@@ -316,11 +326,11 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
               ))}
             </select>
           </label>
-          <label>
+          <label className="journal-line-debit">
             مدين المعاملة
             <input type="number" min="0" step="0.01" value={lineForm.txnDebit} onChange={(event) => setLineForm({ ...lineForm, txnDebit: event.target.value })} />
           </label>
-          <label>
+          <label className="journal-line-credit">
             دائن المعاملة
             <input type="number" min="0" step="0.01" value={lineForm.txnCredit} onChange={(event) => setLineForm({ ...lineForm, txnCredit: event.target.value })} />
           </label>
@@ -328,10 +338,9 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
             البيان (اختياري)
             <input value={lineForm.memo} onChange={(event) => setLineForm({ ...lineForm, memo: event.target.value })} />
           </label>
-          {lineError && <p className="journal-entry-message journal-entry-error journal-line-modal-error" role="alert">{lineError}</p>}
           <div className="journal-line-modal-actions">
             <button type="button" className="journal-line-cancel-button" onClick={closeLineModal}>إلغاء</button>
-            <button className="journal-add-line-button" type="submit">{editingLineId ? 'حفظ التعديل' : 'إضافة السطر'}</button>
+            <button className="journal-add-line-button" type="submit">{editingLineId ? 'حفظ التعديل' : 'إضافة الصف'}</button>
           </div>
         </form>
       </section>
@@ -339,19 +348,16 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
   )
 
   const postJournal = async () => {
-    setPostError('')
-    setSuccessMessage('')
-
     if (!postingDate || !voucherNumber.trim() || !narration.trim()) {
-      setPostError('يرجى إدخال رقم القيد وتاريخ الترحيل والشرح.')
+      showError('يرجى إدخال رقم القيد وتاريخ التسجيل والشرح.')
       return
     }
     if (lines.length === 0) {
-      setPostError('يرجى إضافة سطر واحد على الأقل.')
+      showError('يرجى إضافة صف واحد على الأقل.')
       return
     }
     if (!isBalanced(lines)) {
-      setPostError('لا يمكن ترحيل القيد لأن مجموع المدين لا يساوي مجموع الدائن.')
+      showError('لا يمكن تسجيل القيد لأن مجموع المدين لا يساوي مجموع الدائن.')
       return
     }
 
@@ -382,9 +388,9 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
         throw new Error(getErrorText(responseText, response.status))
       }
 
-      setSuccessMessage('تم ترحيل القيد بنجاح.')
+      showSuccess('تم تسجيل القيد بنجاح.')
     } catch (requestError) {
-      setPostError(requestError instanceof Error ? requestError.message : 'تعذر ترحيل القيد.')
+      showError(requestError instanceof Error ? requestError.message : 'تعذر تسجيل القيد.')
     } finally {
       setIsPosting(false)
     }
@@ -401,8 +407,8 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
         <header className="journal-entry-header">
           <div>
             <span className="journal-entry-eyebrow">النظام المالي</span>
-            <h1 id="journal-entry-title">إنشاء قيد يومية</h1>
-            <p>أدخل بيانات القيد وأضف خطوط المدين والدائن ثم قم بترحيله.</p>
+            <h1 id="journal-entry-title">إنشاء قيد يومي</h1>
+            <p>أدخل بيانات القيد وأضف معلومات المدين والدائن ثم قم بتسجيله.</p>
           </div>
         </header>
 
@@ -420,7 +426,7 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
               <input value={voucherNumber} onChange={(event) => setVoucherNumber(event.target.value)} />
             </label>
             <label>
-              تاريخ الترحيل
+              تاريخ التسجيل
               <input type="date" value={postingDate} onChange={(event) => setPostingDate(event.target.value)} />
             </label>
             <label className="journal-entry-narration">
@@ -434,22 +440,21 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
           <div className="journal-entry-card-heading journal-lines-heading">
             <div>
               <span>تفاصيل القيد</span>
-              <h2 id="journal-lines-title">خطوط القيد</h2>
+              <h2 id="journal-lines-title">معلومات المدينين والدائنين</h2>
             </div>
             <div className="journal-lines-heading-actions">
-              <span className="journal-lines-count">{lines.length} سطر</span>
+              <span className="journal-lines-count">{lines.length} صف</span>
               <button
                 className="journal-open-line-modal-button"
                 type="button"
                 disabled={isLoadingLists || Boolean(listError)}
                 onClick={openAddLineModal}
               >
-                إضافة سطر
+                إضافة صف
               </button>
             </div>
           </div>
 
-          {listError && <p className="journal-entry-message journal-entry-error" role="alert">{listError}</p>}
           {isLoadingLists && <p className="journal-entry-message">جارٍ تحميل الحسابات والعملات...</p>}
 
           <div className="journal-lines-table-wrapper">
@@ -476,7 +481,7 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
                       <button
                         className="journal-edit-line-button"
                         type="button"
-                        aria-label="تعديل السطر"
+                        aria-label="تعديل الصف"
                         onClick={() => openEditLineModal(line)}
                       >
                         تعديل
@@ -484,7 +489,7 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
                       <button
                         className="journal-remove-line-button"
                         type="button"
-                        aria-label="حذف السطر"
+                        aria-label="حذف الصف"
                         onClick={() => removeLine(line.id)}
                       >
                         حذف
@@ -494,7 +499,7 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
                 ))}
                 {lines.length === 0 && (
                   <tr>
-                    <td className="journal-lines-empty" colSpan={6}>لم تتم إضافة خطوط بعد.</td>
+                    <td className="journal-lines-empty" colSpan={6}>لم تتم إضافة اي معلومات بعد.</td>
                   </tr>
                 )}
               </tbody>
@@ -533,13 +538,10 @@ function JournalEntryScreen({ userName, onLogout, onNavigationChange }: JournalE
           </div>
         </section>
 
-        {postError && <p className="journal-entry-message journal-entry-error" role="alert">{postError}</p>}
-        {successMessage && <p className="journal-entry-message journal-entry-success" role="status">{successMessage}</p>}
-
         <div className="journal-entry-actions">
           <button className="journal-save-draft-button" type="button">حفظ كمسودة</button>
           <button className="journal-post-button" type="button" disabled={isPosting} onClick={() => void postJournal()}>
-            {isPosting ? 'جارٍ الترحيل...' : 'ترحيل القيد'}
+            {isPosting ? 'جارٍ التسجيل...' : 'تسجيل القيد'}
           </button>
         </div>
       </section>

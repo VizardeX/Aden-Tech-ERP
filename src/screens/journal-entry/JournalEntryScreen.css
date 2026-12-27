@@ -146,7 +146,7 @@
 
 .journal-line-form {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin: 22px 0;
   padding: 18px;
@@ -229,8 +229,23 @@
   cursor: pointer;
 }
 
+.journal-line-account,
 .journal-line-memo {
   grid-column: span 3;
+}
+
+.journal-line-account {
+  grid-row: 1;
+}
+
+.journal-line-currency,
+.journal-line-debit,
+.journal-line-credit {
+  grid-row: 2;
+}
+
+.journal-line-memo {
+  grid-row: 3;
 }
 
 .journal-add-line-button {
@@ -442,8 +457,17 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .journal-line-account,
   .journal-line-memo {
     grid-column: span 1;
+  }
+
+  .journal-line-account,
+  .journal-line-currency,
+  .journal-line-debit,
+  .journal-line-credit,
+  .journal-line-memo {
+    grid-row: auto;
   }
 }
 
@@ -458,6 +482,7 @@
   }
 
   .journal-entry-narration,
+  .journal-line-account,
   .journal-line-memo {
     grid-column: auto;
   }
