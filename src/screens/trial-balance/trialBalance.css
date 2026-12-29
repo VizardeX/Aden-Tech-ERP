@@ -1,0 +1,246 @@
+.trial-balance-screen {
+  max-width: 1240px;
+  margin: 0 auto;
+  direction: rtl;
+  color: #334154;
+}
+
+.trial-balance-header {
+  margin-bottom: 28px;
+}
+
+.trial-balance-eyebrow {
+  color: #184678;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.trial-balance-header h1 {
+  margin: 5px 0 0;
+  color: #243142;
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.trial-balance-header p {
+  margin: 8px 0 0;
+  color: #778393;
+  font-size: 13px;
+}
+
+.trial-balance-card {
+  margin-bottom: 20px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e7ec;
+  border-radius: 6px;
+}
+
+.trial-balance-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.trial-balance-card-heading span {
+  color: #184678;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.trial-balance-card-heading h2 {
+  margin: 4px 0 0;
+  color: #243142;
+  font-size: 18px;
+}
+
+.trial-balance-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: 16px;
+  margin-top: 22px;
+  align-items: end;
+}
+
+.trial-balance-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #455365;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.trial-balance-fields input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 1px solid #cfd7e0;
+  border-radius: 5px;
+  color: #263445;
+  background: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.trial-balance-fields input:focus {
+  outline: 0;
+  border-color: #2cafb9;
+  box-shadow: 0 0 0 3px rgba(44, 175, 185, 0.14);
+}
+
+.trial-balance-fields button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 5px;
+  background: #184678;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.trial-balance-fields button:hover {
+  background: #2cafb9;
+}
+
+.trial-balance-fields button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.trial-balance-row-count {
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: #e2f5f6;
+  color: #184678 !important;
+  font-size: 11px !important;
+  white-space: nowrap;
+}
+
+.trial-balance-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid #e2e7ec;
+  border-radius: 5px;
+}
+
+.trial-balance-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #334154;
+  font-size: 13px;
+  text-align: right;
+}
+
+.trial-balance-table th,
+.trial-balance-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #edf0f3;
+  white-space: nowrap;
+}
+
+.trial-balance-table th {
+  background: #f7fafb;
+  color: #536071;
+  font-size: 12px;
+}
+
+.trial-balance-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.trial-balance-empty {
+  color: #7d8997;
+  text-align: center;
+}
+
+.trial-balance-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px solid #e2e7ec;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #555;
+  font-size: 13px;
+}
+
+.trial-balance-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trial-balance-pagination button {
+  padding: 6px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #333;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.trial-balance-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.trial-balance-pagination > div span {
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: #007bff;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.trial-balance-totals {
+  display: flex;
+  justify-content: flex-start;
+  gap: 28px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  background: #eaf6f7;
+  border-right: 3px solid #2cafb9;
+  color: #536071;
+  font-size: 13px;
+}
+
+.trial-balance-totals strong {
+  color: #184678;
+  font-family: var(--font-en);
+  direction: ltr;
+}
+
+@media (max-width: 620px) {
+  .trial-balance-card {
+    padding: 18px;
+  }
+
+  .trial-balance-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .trial-balance-fields button {
+    width: 100%;
+  }
+
+  .trial-balance-totals,
+  .trial-balance-pagination {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .trial-balance-totals {
+    gap: 8px;
+  }
+}
