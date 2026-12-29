@@ -10,6 +10,8 @@ import AccountManagement from '../Account-Management/AccountManagement'
 import TaxCategories from '../Tax-Category/TaxCategories'
 import TaxReports from '../Tax-Reports/TaxReports'
 import  HsCode from '../HsCode/HsCode'
+import CurrencyRevaluation from '../Currency-Revaluation/CurrencyRevaluation'
+
 import './MainScreen.css'
 
 type MainScreenProps = {
@@ -18,19 +20,9 @@ type MainScreenProps = {
 }
 
 function MainScreen({ loggedInEmail, onLogout }: MainScreenProps) {
-  const [currentScreen, setCurrentScreen] = useState<'chartOfAccounts' | 'currencies' | 'exchangeRates' | 'ledgerPeriods' | 'tenantData' | 'AccountManagement' | 'TaxCategories' | 'TaxReports' | 'HSCodes' | 'journalEntry' | 'trialBalance'>('chartOfAccounts')
+  const [currentScreen, setCurrentScreen] = useState<'chartOfAccounts' | 'currencies' | 'exchangeRates' | 'ledgerPeriods' | 'tenantData' | 'journalEntry' | 'trialBalance' | 'AccountManagement' | 'TaxCategories' | 'TaxReports' | 'HSCodes' | 'CurrencyRevaluation'>('chartOfAccounts')
   const handleNavigationChange = (navigation: string) => {
-    if (navigation === 'القيد اليومي') {
-      setCurrentScreen('journalEntry')
-      return
-    }
-
-    if (navigation === 'ميزان المراجعة') {
-      setCurrentScreen('trialBalance')
-      return
-    }
-
-    if (navigation === 'chartOfAccounts' || navigation === 'currencies' || navigation === 'exchangeRates' || navigation === 'ledgerPeriods' || navigation === 'tenantData' || navigation === 'AccountManagement' || navigation === 'TaxCategories'|| navigation === 'TaxReports' || navigation === 'HSCodes') {
+    if (navigation === 'chartOfAccounts' || navigation === 'currencies' || navigation === 'exchangeRates' || navigation === 'ledgerPeriods' || navigation === 'tenantData' || navigation === 'journalEntry' || navigation === 'trialBalance' || navigation === 'AccountManagement' || navigation === 'TaxCategories' || navigation === 'TaxReports' || navigation === 'HSCodes' || navigation === 'CurrencyRevaluation') {
       setCurrentScreen(navigation)
     }
   }
@@ -98,6 +90,16 @@ function MainScreen({ loggedInEmail, onLogout }: MainScreenProps) {
    if (currentScreen === 'TaxReports') {
     return (
       <TaxReports
+        userName={loggedInEmail}
+        onLogout={onLogout}
+        onNavigationChange={handleNavigationChange}
+      />
+    )
+  }
+
+    if (currentScreen === 'CurrencyRevaluation') {
+    return (
+      <CurrencyRevaluation
         userName={loggedInEmail}
         onLogout={onLogout}
         onNavigationChange={handleNavigationChange}

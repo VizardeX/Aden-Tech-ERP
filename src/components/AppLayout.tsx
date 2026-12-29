@@ -52,6 +52,7 @@ const navigationItems = [
   { label: 'لوحة التحكم', icon: '▦', active: true },
   { label: 'القيد اليومي', icon: '▤' },
   { label: 'ميزان المراجعة', icon: '⚖' },
+  { label: 'إعادة تقييم العملات', icon: '💱', },
 ]
 
 const settingsItems = [
@@ -62,6 +63,7 @@ const settingsItems = [
   { label: 'بيانات المستأجر', value: 'tenantData' },
   { label: 'إدارة المستخدمين ', value: 'AccountManagement' },
   { label: ' HS اكواد ', value: 'HSCodes' },
+  { label: 'إعادة تقييم العملات', value: 'CurrencyRevaluation' }
 ]
 
 const TaxItems = [
