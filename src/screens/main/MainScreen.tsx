@@ -23,6 +23,16 @@ function MainScreen({ loggedInEmail, onLogout }: MainScreenProps) {
   
       const [currentScreen, setCurrentScreen] = useState<'chartOfAccounts' | 'currencies' | 'exchangeRates' | 'ledgerPeriods' | 'tenantData' | 'AccountManagement' | 'TaxCategories' | 'TaxReports' | 'HSCodes' | 'CurrencyRevaluation' | 'journalEntry' | 'trialBalance'>('chartOfAccounts')
   const handleNavigationChange = (navigation: string) => {
+  if (navigation === 'القيد اليومي') {
+      setCurrentScreen('journalEntry')
+      return
+    }
+
+     if (navigation === 'إعادة تقييم العملات') {
+      setCurrentScreen('CurrencyRevaluation')
+      return
+    }
+  
     if (navigation === 'chartOfAccounts' || navigation === 'currencies' || navigation === 'exchangeRates' || navigation === 'ledgerPeriods' || navigation === 'tenantData' || navigation === 'AccountManagement' || navigation === 'TaxCategories'|| navigation === 'TaxReports' || navigation === 'HSCodes'|| navigation === 'CurrencyRevaluation' || navigation === 'journalEntry' || navigation === 'trialBalance') {
       setCurrentScreen(navigation as typeof currentScreen)
     }
