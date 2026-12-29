@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
+import ExcelJS from 'exceljs'
 import AppLayout from '../../components/AppLayout'
 import { authenticatedFetch } from '../../services/authService'
 import { showError } from '../../services/sweetAlert'
+import excelIcon from '../../assets/excel icon.png'
 import './trialBalance.css'
 
 type TrialBalanceScreenProps = {
@@ -115,6 +117,74 @@ function TrialBalanceScreen({ userName, onLogout, onNavigationChange }: TrialBal
     }
   }
 
+  const exportToExcel = async () => {
+    if (rows.length === 0) {
+      showError('لا توجد بيانات لتصديرها.')
+      return
+    }
+
+    try {
+      const workbook = new ExcelJS.Workbook()
+      workbook.creator = 'Aden Tech ERP'
+      workbook.created = new Date()
+
+      const worksheet = workbook.addWorksheet('ميزان المراجعة')
+      worksheet.views = [{ rightToLeft: true }]
+      worksheet.columns = [
+        { header: 'رمز الحساب', key: 'accountCode', width: 18 },
+        { header: 'اسم الحساب (إنجليزي)', key: 'accountNameEn', width: 28 },
+        { header: 'اسم الحساب (عربي)', key: 'accountNameAr', width: 28 },
+        { header: 'إجمالي المدين', key: 'totalDebit', width: 18 },
+        { header: 'إجمالي الدائن', key: 'totalCredit', width: 18 },
+        { header: 'الرصيد الصافي', key: 'netBalance', width: 18 },
+      ]
+
+      rows.forEach((row) => worksheet.addRow(row))
+      worksheet.addRow([])
+      worksheet.addRow(['إجمالي المدين', '', '', grandTotalDebit, '', ''])
+      worksheet.addRow(['إجمالي الدائن', '', '', '', grandTotalCredit, ''])
+
+      const headerRow = worksheet.getRow(1)
+      headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } }
+      headerRow.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF184678' },
+      }
+      headerRow.alignment = { vertical: 'middle', horizontal: 'center' }
+      headerRow.height = 24
+
+      worksheet.eachRow((row, rowNumber) => {
+        if (rowNumber > 1) {
+          row.alignment = { vertical: 'middle', horizontal: 'right' }
+        }
+      })
+
+      worksheet.getColumn(4).numFmt = '#,##0.00'
+      worksheet.getColumn(5).numFmt = '#,##0.00'
+      worksheet.getColumn(6).numFmt = '#,##0.00'
+      worksheet.autoFilter = {
+        from: 'A1',
+        to: `F${rows.length + 1}`,
+      }
+
+      const buffer = await workbook.xlsx.writeBuffer()
+      const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `trial-balance-${fromDate}-to-${toDate}.xlsx`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    } catch (requestError) {
+      showError(requestError instanceof Error ? requestError.message : 'تعذر تصدير ميزان المراجعة.')
+    }
+  }
+
   return (
     <AppLayout
       userName={userName}
@@ -161,7 +231,13 @@ function TrialBalanceScreen({ userName, onLogout, onNavigationChange }: TrialBal
                 <span>النتائج</span>
                 <h2 id="trial-balance-results-title">تفاصيل الحسابات</h2>
               </div>
-              <span className="trial-balance-row-count">{rows.length} حساب</span>
+              <div className="trial-balance-results-actions">
+                <span className="trial-balance-row-count">{rows.length} حساب</span>
+                <button type="button" className="trial-balance-export-button" onClick={() => void exportToExcel()}>
+                  تصدير إلى ملف Excel
+                  <img src={excelIcon} alt="" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
             <div className="trial-balance-table-wrapper">

@@ -123,6 +123,46 @@
   white-space: nowrap;
 }
 
+.trial-balance-results-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.trial-balance-export-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: #217346;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.trial-balance-export-button,
+.trial-balance-export-button:hover {
+  color: #ffffff;
+}
+
+.trial-balance-export-button img {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.trial-balance-export-button:hover {
+  background: #185c35;
+  color: #ffffff;
+}
+
 .trial-balance-table-wrapper {
   overflow-x: auto;
   border: 1px solid #e2e7ec;
@@ -242,5 +282,11 @@
 
   .trial-balance-totals {
     gap: 8px;
+  }
+
+  .trial-balance-card-heading,
+  .trial-balance-results-actions {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
