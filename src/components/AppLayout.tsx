@@ -63,7 +63,6 @@ const settingsItems = [
   { label: 'بيانات المستأجر', value: 'tenantData' },
   { label: 'إدارة المستخدمين ', value: 'AccountManagement' },
   { label: ' HS اكواد ', value: 'HSCodes' },
-  { label: 'إعادة تقييم العملات', value: 'CurrencyRevaluation' }
 ]
 
 const TaxItems = [
