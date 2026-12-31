@@ -52,6 +52,7 @@ const navigationItems = [
   { label: 'لوحة التحكم', icon: '▦', active: true },
   { label: 'القيد اليومي', icon: '▤' },
   { label: 'ميزان المراجعة', icon: '⚖' },
+  { label: 'إعادة تقييم العملات', icon: '💱', },
 ]
 
 const settingsItems = [
